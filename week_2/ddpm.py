@@ -34,6 +34,8 @@ def get_device(name="auto"):
 def sync(device):
     if device.type == "cuda":
         torch.cuda.synchronize()
+    if device.type == "mps":
+        torch.mps.synchronize()
 
 
 class Eps(nn.Module):

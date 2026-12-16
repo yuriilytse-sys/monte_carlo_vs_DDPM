@@ -1,4 +1,5 @@
 import numpy as np
+import emcee
 
 
 def tau_int(x, c=5.0):
@@ -14,6 +15,10 @@ def tau_int(x, c=5.0):
         if t >= c*tau:
             break
     return tau
+
+
+def tau_emcee(x, c=5):
+    return float(emcee.autocorr.integrated_time(x, c=c, quiet=True)[0])
 
 
 def block_err(x, f, n_blocks=20):

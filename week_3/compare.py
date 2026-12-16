@@ -1,7 +1,7 @@
 import json
 import numpy as np
 import matplotlib.pyplot as plt
-from week_1.errors import tau_int, block_err
+from week_1.errors import tau_int, tau_emcee, block_err
 from week_1.week_1_full_final import TC, onsager_M
 from week_2.phi import OBSERVABLES, LAM, L
 
@@ -122,7 +122,7 @@ def compare():
         observables=dict(reference=obs_ref, ddpm=obs_gen, bias=b),
         m_histogram=dict(reference=peaks(m_ref, bins), ddpm=peaks(m_gen, bins)),
         budget=dict(
-            tau_int=tau, tau_chain_length=len(train["m"]), t_indep_mc=t_mc, t_gen=t_gen,
+            tau_int=tau, tau_int_emcee=tau_emcee(np.abs(train["m"])), tau_chain_length=len(train["m"]), t_indep_mc=t_mc, t_gen=t_gen,
             t_data=t_data, t_train=t_train, n_star=n_star,
             n_end=n_end, n_end_all=n_end_all,
             window_exists=bool(n_star is not None and n_end_all > n_star),

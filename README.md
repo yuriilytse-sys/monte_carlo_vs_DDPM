@@ -26,15 +26,34 @@ python run.py
 | час DDPM на 1 потоці CPU | `out/ddpm_cpu.npz` | ~20 с |
 
 Щоб перерахувати крок заново, видаліть його файл. Щоб перерахувати все — видаліть `out/`.
-Порівняння (`week_3/compare.py`) і анімація (`week_4/animate.py`) виконуються завжди.
+Графіки, порівняння (`week_3/compare.py`) і анімація (`week_4/animate.py`) виконуються завжди.
+З готовими файлами `run.py` на MacBook (Apple M1 Pro) працює ~20 с.
+
+`requirements.txt` підходить для macOS і Linux. Пристрій для DDPM вибирається сам: CUDA, потім MPS
+(графічний процесор Mac), потім CPU. Великі файли `out/*.npz` зберігаються в Git LFS, тому перед
+клонуванням потрібен `git lfs install`.
+
+Окремі модулі запускаються з кореня репозиторію через `-m`:
+
+```bash
+python -m week_1.plot_sweep
+python -m week_1.week_1_full_final
+python -m week_2.phi
+python -m week_2.ddpm
+python -m week_3.compare
+python -m week_4.animate
+```
+
+`week_1.week_1_full_final`, `week_2.phi` і `week_2.ddpm` рахують усе заново і перезаписують файли в `out/`.
 
 ## Структура
 
 | Модуль | Що робить |
 |---|---|
 | `week_1/sweep.py` | прохід Метрополіса з шаховою схемою для Ізінга |
+| `week_1/plot_sweep.py` | \|m\| за проходами біля T_c на екрані; у `run.py` не входить |
 | `week_1/week_1_full_final.py` | скан Ізінга за T: ⟨\|m\|⟩ проти Онсаґера (2), χ, E біля T_c, τ_int(T); τ_int(L) при T_c і показник z (5) |
-| `week_1/errors.py` | τ_int і похибки методом блоків |
+| `week_1/errors.py` | τ_int (власна функція і `emcee`) і похибки методом блоків |
 | `week_2/phi.py` | Метрополіс для φ⁴ (7), підбір δ, скан за κ, вибір κ*, прогрів, навчальний набір і еталон |
 | `week_2/ddpm.py` | DDPM (8)–(10): навчання, генерування, крива втрат, конфігурації, гістограма у вузлі; час на 1 потоці CPU |
 | `week_3/compare.py` | ⟨\|m\|⟩, χ, U₄ з похибками, зсув (11), гістограма m, бюджет (12) для GPU і для 1 потоку CPU, `results.json` |
@@ -68,11 +87,13 @@ python run.py
 | анімація | DDPM і Метрополіс | 3, 4 |
 
 Похибки χ і U₄ (і ⟨\|m\|⟩) — методом блоків, 20 блоків.
-τ_int рахується власною функцією `week_1/errors.py` (без `emcee`).
+τ_int рахується власною функцією `tau_int` з `week_1/errors.py` і перевіряється функцією
+`emcee.autocorr.integrated_time`: у `results.json` це `tau_int` і `tau_int_emcee` (303,90 і 303,89).
 
 ## Версії і залізо
 
-Python 3.11.15, numpy 2.4.6, matplotlib 3.11.2, torch 2.15.0+cu132; повний список — `requirements.txt`.
+Числа в `out/` отримано з Python 3.11.15, numpy 2.4.6, matplotlib 3.11.2, torch 2.15.0+cu132.
+Запуск перевірено на macOS (Apple M1 Pro) з Python 3.11.17 і версіями з `requirements.txt`.
 
 CPU: AMD Ryzen 9 7950X. GPU: NVIDIA GeForce RTX 4090.
 Метрополіс рахується на CPU в одному потоці (numpy). **DDPM навчається і генерує на GPU (CUDA)** —
